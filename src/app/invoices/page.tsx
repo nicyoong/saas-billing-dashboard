@@ -7,10 +7,6 @@ import { InvoiceStatusBadge } from "@/components/ui/Badge";
 import { DataTable } from "@/components/data/DataTable";
 import { Button } from "@/components/ui/Button";
 import { CurrencyDisplay } from "@/components/data/CurrencyDisplay";
-import { MOCK_INVOICES } from "@/mock/data";
-import { formatDate } from "@/lib/types";
-import type { Invoice, InvoiceStatus } from "@/lib/types";
-import { Download, Plus } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import {
   Select,
@@ -19,6 +15,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select";
+import { MOCK_INVOICES } from "@/mock/data";
+import { formatDate, formatCurrency } from "@/lib/types";
+import type { Invoice, InvoiceStatus } from "@/lib/types";
+import {
+  Plus,
+  Download,
+  Mail,
+  FileText,
+  DollarSign,
+  Clock,
+  AlertCircle,
+  CheckCircle,
+} from "lucide-react";
 
 export default function InvoicesPage() {
   const [statusFilter, setStatusFilter] = useState<InvoiceStatus | "all">("all");
@@ -41,9 +50,10 @@ export default function InvoicesPage() {
     totalAmount: MOCK_INVOICES.reduce((s, i) => s + i.total, 0),
     pendingAmount: MOCK_INVOICES.filter((i) => i.status === "pending").reduce((s, i) => s + i.total, 0),
     failedAmount: MOCK_INVOICES.filter((i) => i.status === "failed").reduce((s, i) => s + i.total, 0),
+    collectedThisMonth: MOCK_INVOICES.filter((i) => i.status === "paid").reduce((s, i) => s + i.total, 0),
   };
 
-  const columns: any[] = [
+  const columns = [
     {
       key: "id",
       header: "Invoice ID",
@@ -92,10 +102,24 @@ export default function InvoicesPage() {
     {
       key: "paid_date",
       header: "Paid Date",
-      render: (v: unknown) =>
-        v
-          ? formatDate(v as string)
-          : <span className="text-gray-500">—</span>,
+      render: (v: unknown) => v ? formatDate(v as string) : <span className="text-gray-500">—</span>,
+    },
+    {
+      key: "actions",
+      header: "Actions",
+      render: (_: unknown, row: Invoice) => (
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label={`View ${row.id}`}>
+            <FileText className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label={`Download ${row.id}`}>
+            <Download className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label={`Send reminder for ${row.id}`}>
+            <Mail className="h-4 w-4" />
+          </Button>
+        </div>
+      ),
     },
   ];
 
@@ -104,7 +128,7 @@ export default function InvoicesPage() {
       <SectionHeading
         eyebrow="Invoice Management"
         title="Invoices"
-        subtitle={`${stats.total} invoices · $${stats.totalAmount.toLocaleString()} total volume`}
+        subtitle={`${stats.total} invoices · ${formatCurrency(stats.totalAmount)} total volume`}
         action={
           <Button variant="primary" size="sm">
             <Plus className="h-4 w-4" />
@@ -117,36 +141,65 @@ export default function InvoicesPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs text-gray-500">Total Invoiced</p>
-            <p className="text-xl font-mono font-bold text-foreground mt-1">
-              ${stats.totalAmount.toLocaleString()}
-            </p>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <DollarSign className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-xs text-gray-500">Total Invoiced</p>
+                <p className="text-xl font-mono font-bold text-foreground">
+                  ${stats.totalAmount.toLocaleString()}
+                </p>
+              </div>
+            </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs text-gray-500">Paid</p>
-            <p className="text-xl font-mono font-bold text-primary mt-1">
-              {stats.paid}
-            </p>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <CheckCircle className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-xs text-gray-500">Collected This Month</p>
+                <p className="text-xl font-mono font-bold text-primary">
+                  ${stats.collectedThisMonth.toLocaleString()}
+                </p>
+                <p className="text-xs text-gray-500">{stats.paid} invoices</p>
+              </div>
+            </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs text-gray-500">Pending</p>
-            <p className="text-xl font-mono font-bold text-blue-400 mt-1">
-              ${stats.pendingAmount.toLocaleString()}
-            </p>
-            <p className="text-xs text-gray-500">{stats.pending} invoices</p>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                <Clock className="h-5 w-5 text-blue-400" />
+              </div>
+              <div>
+                <p className="text-xs text-gray-500">Pending</p>
+                <p className="text-xl font-mono font-bold text-blue-400">
+                  ${stats.pendingAmount.toLocaleString()}
+                </p>
+                <p className="text-xs text-gray-500">{stats.pending} invoices</p>
+              </div>
+            </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs text-gray-500">Failed</p>
-            <p className="text-xl font-mono font-bold text-red-400 mt-1">
-              ${stats.failedAmount.toLocaleString()}
-            </p>
-            <p className="text-xs text-gray-500">{stats.failed} invoices</p>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center">
+                <AlertCircle className="h-5 w-5 text-red-400" />
+              </div>
+              <div>
+                <p className="text-xs text-gray-500">Outstanding</p>
+                <p className="text-xl font-mono font-bold text-red-400">
+                  ${stats.failedAmount.toLocaleString()}
+                </p>
+                <p className="text-xs text-gray-500">{stats.failed} invoices</p>
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -176,10 +229,16 @@ export default function InvoicesPage() {
           </SelectContent>
         </Select>
         <div className="flex-1" />
-        <Button variant="outline" size="sm" className="gap-2">
-          <Download className="h-4 w-4" />
-          Export CSV
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" className="gap-2">
+            <Download className="h-4 w-4" />
+            Export CSV
+          </Button>
+          <Button variant="outline" size="sm" className="gap-2">
+            <Mail className="h-4 w-4" />
+            Send Reminders
+          </Button>
+        </div>
       </div>
 
       {/* Table */}

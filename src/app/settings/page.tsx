@@ -1,12 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Input";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/RadioGroup";
-import { Checkbox, CheckboxLabel } from "@/components/ui/Checkbox";
+import { Badge } from "@/components/ui/Badge";
 import {
   Select,
   SelectContent,
@@ -14,10 +14,55 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
-import { Save, RotateCcw } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/Dialog";
+import { useToast } from "@/components/ui/Toast";
+import {
+  Building2,
+  CreditCard,
+  Percent,
+  Users,
+  Plug,
+  Bell,
+  Globe,
+  Mail,
+  Save,
+  Upload,
+} from "lucide-react";
+
+type TabType = "company" | "billing" | "tax" | "payment" | "team" | "integrations" | "notifications";
 
 export default function SettingsPage() {
+  const [activeTab, setActiveTab] = useState<TabType>("company");
+  const { toast } = useToast();
+  const [isSaving, setIsSaving] = useState(false);
+
+  const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
+    { id: "company", label: "Company", icon: <Building2 className="h-4 w-4" /> },
+    { id: "billing", label: "Billing", icon: <CreditCard className="h-4 w-4" /> },
+    { id: "tax", label: "Tax", icon: <Percent className="h-4 w-4" /> },
+    { id: "payment", label: "Payment Methods", icon: <CreditCard className="h-4 w-4" /> },
+    { id: "team", label: "Team", icon: <Users className="h-4 w-4" /> },
+    { id: "integrations", label: "Integrations", icon: <Plug className="h-4 w-4" /> },
+    { id: "notifications", label: "Notifications", icon: <Bell className="h-4 w-4" /> },
+  ];
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    setIsSaving(false);
+    toast({
+      type: "success",
+      title: "Settings saved",
+      description: "Your settings have been updated successfully.",
+    });
+  };
+
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-screen-2xl mx-auto">
       <SectionHeading
@@ -26,281 +71,250 @@ export default function SettingsPage() {
         subtitle="Manage your RevenueOps instance and billing preferences"
       />
 
-      <Tabs defaultValue="billing" className="space-y-6">
-        <TabsList className="bg-surface-muted border border-border">
-          <TabsTrigger value="billing">Billing & Taxes</TabsTrigger>
-          <TabsTrigger value="dunning">Dunning Rules</TabsTrigger>
-          <TabsTrigger value="team">Team & Access</TabsTrigger>
-          <TabsTrigger value="api">API & Webhooks</TabsTrigger>
-        </TabsList>
+      {/* Tabs */}
+      <div className="border-b border-border">
+        <nav className="flex gap-1 -mb-px overflow-x-auto" aria-label="Settings tabs">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap ${
+                activeTab === tab.id
+                  ? "border-b-2 border-primary text-primary"
+                  : "text-gray-400 hover:text-foreground"
+              }`}
+              aria-selected={activeTab === tab.id}
+              role="tab"
+            >
+              {tab.icon}
+              {tab.label}
+            </button>
+          ))}
+        </nav>
+      </div>
 
-        {/* Billing & Taxes */}
-        <TabsContent value="billing">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Company Information</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <Label htmlFor="company-name">Company Name</Label>
-                  <Input id="company-name" defaultValue="Acme SaaS, Inc." className="mt-1.5" />
-                </div>
-                <div>
-                  <Label htmlFor="company-ein">Tax ID / EIN</Label>
-                  <Input id="company-ein" defaultValue="XX-XXXXXXX" className="mt-1.5 font-mono" />
-                </div>
-                <div>
-                  <Label htmlFor="billing-address">Billing Address</Label>
-                  <Input id="billing-address" defaultValue="123 Market St, Suite 400" className="mt-1.5" />
-                </div>
-                <div>
-                  <Label htmlFor="billing-country">Country</Label>
-                  <Select defaultValue="US">
-                    <SelectTrigger className="mt-1.5">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="US">United States</SelectItem>
-                      <SelectItem value="GB">United Kingdom</SelectItem>
-                      <SelectItem value="DE">Germany</SelectItem>
-                      <SelectItem value="JP">Japan</SelectItem>
-                      <SelectItem value="AU">Australia</SelectItem>
-                      <SelectItem value="MY">Malaysia</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="flex gap-2 pt-2">
-                  <Button variant="primary" size="sm" className="gap-2">
-                    <Save className="h-4 w-4" />
-                    Save Changes
-                  </Button>
-                  <Button variant="ghost" size="sm" className="gap-2">
-                    <RotateCcw className="h-4 w-4" />
-                    Reset
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Tax Configuration</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <Label>Default Tax Rate</Label>
-                  <RadioGroup defaultValue="none" className="mt-2 space-y-2">
-                    <div className="flex items-center gap-2">
-                      <RadioGroupItem value="none" id="tax-none" />
-                      <CheckboxLabel htmlFor="tax-none">No tax (tax-exempt)</CheckboxLabel>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <RadioGroupItem value="flat" id="tax-flat" />
-                      <CheckboxLabel htmlFor="tax-flat">Flat rate</CheckboxLabel>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <RadioGroupItem value="tiered" id="tax-tiered" />
-                      <CheckboxLabel htmlFor="tax-tiered">Tiered by region</CheckboxLabel>
-                    </div>
-                  </RadioGroup>
-                </div>
-                <div>
-                  <Label htmlFor="vat-rate">VAT Rate (%)</Label>
-                  <Input id="vat-rate" type="number" defaultValue="0" className="mt-1.5 font-mono" />
-                </div>
-                <div>
-                  <Label htmlFor="tax-included">Tax Inclusion</Label>
-                  <Select defaultValue="exclusive">
-                    <SelectTrigger className="mt-1.5">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="exclusive">Exclusive (tax added at checkout)</SelectItem>
-                      <SelectItem value="inclusive">Inclusive (tax already in price)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="flex gap-2 pt-2">
-                  <Button variant="primary" size="sm" className="gap-2">
-                    <Save className="h-4 w-4" />
-                    Save Tax Settings
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        {/* Dunning Rules */}
-        <TabsContent value="dunning">
+      {/* Tab Content */}
+      <div className="space-y-6" role="tabpanel">
+        {activeTab === "company" && (
           <Card>
             <CardHeader>
-              <CardTitle>Dunning Management Rules</CardTitle>
-              <p className="text-sm text-gray-400">Configure automated payment retry and customer notification behavior</p>
+              <CardTitle className="flex items-center gap-2">
+                <Building2 className="h-5 w-5 text-primary" />
+                Company Information
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="retry-attempts">Max Retry Attempts</Label>
-                  <Input id="retry-attempts" type="number" defaultValue="3" className="mt-1.5 font-mono" />
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="company-name">Company Name</Label>
+                  <Input id="company-name" defaultValue="Acme SaaS, Inc." />
                 </div>
-                <div>
-                  <Label htmlFor="retry-interval">Retry Interval</Label>
-                  <Select defaultValue="3d">
-                    <SelectTrigger className="mt-1.5">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="1d">1 day</SelectItem>
-                      <SelectItem value="3d">3 days</SelectItem>
-                      <SelectItem value="7d">7 days</SelectItem>
-                      <SelectItem value="14d">14 days</SelectItem>
-                    </SelectContent>
-                  </Select>
+                <div className="space-y-2">
+                  <Label htmlFor="company-email">Support Email</Label>
+                  <Input id="company-email" type="email" defaultValue="support@acmesaas.com" />
                 </div>
               </div>
-              <div>
-                <Label>Dunning Email Sequence</Label>
-                <div className="mt-2 space-y-2">
-                  {[
-                    { day: "Day 1", subject: "Payment Failed — Action Required", template: "friendly-remind" },
-                    { day: "Day 3", subject: "Second Notice: Payment Update Needed", template: "firm-remind" },
-                    { day: "Day 7", subject: "Final Notice: Subscription at Risk", template: "urgent" },
-                    { day: "Day 14", subject: "Account Suspension Warning", template: "suspension" },
-                  ].map((email) => (
-                    <div key={email.day} className="flex items-center gap-3 p-3 rounded-md bg-surface-muted border border-border">
-                      <span className="text-xs font-mono text-gray-400 w-12">{email.day}</span>
-                      <span className="text-sm text-foreground flex-1">{email.subject}</span>
-                      <Select defaultValue={email.template}>
-                        <SelectTrigger className="w-40">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="friendly-remind">Friendly Reminder</SelectItem>
-                          <SelectItem value="firm-remind">Firm Reminder</SelectItem>
-                          <SelectItem value="urgent">Urgent</SelectItem>
-                          <SelectItem value="suspension">Suspension Warning</SelectItem>
-                        </SelectContent>
-                      </Select>
+              <div className="space-y-2">
+                <Label htmlFor="address">Address</Label>
+                <Input id="address" defaultValue="123 Business St, Suite 100, San Francisco, CA 94105" />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="website">Website</Label>
+                  <Input id="website" type="url" defaultValue="https://acmesaas.com" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="logo">Company Logo</Label>
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 rounded-lg bg-surface-muted flex items-center justify-center">
+                      <Globe className="h-8 w-8 text-gray-500" />
                     </div>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <Label>Auto-Suspend Behavior</Label>
-                <div className="mt-2 space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Checkbox id="auto-suspend" />
-                    <CheckboxLabel htmlFor="auto-suspend">Suspend account after max dunning attempts</CheckboxLabel>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Checkbox id="notify-on-suspend" defaultChecked />
-                    <CheckboxLabel htmlFor="notify-on-suspend">Send suspension notification email</CheckboxLabel>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Checkbox id="restore-on-payment" defaultChecked />
-                    <CheckboxLabel htmlFor="restore-on-payment">Auto-restore on successful payment</CheckboxLabel>
+                    <Button variant="outline" size="sm" className="gap-2">
+                      <Upload className="h-4 w-4" />
+                      Upload Logo
+                    </Button>
                   </div>
                 </div>
-              </div>
-              <div className="flex gap-2 pt-2">
-                <Button variant="primary" size="sm" className="gap-2">
-                  <Save className="h-4 w-4" />
-                  Save Dunning Rules
-                </Button>
               </div>
             </CardContent>
           </Card>
-        </TabsContent>
+        )}
 
-        {/* Team & Access */}
-        <TabsContent value="team">
+        {activeTab === "billing" && (
           <Card>
             <CardHeader>
-              <CardTitle>Team Members</CardTitle>
-              <p className="text-sm text-gray-400">Manage user access and permissions</p>
+              <CardTitle className="flex items-center gap-2">
+                <CreditCard className="h-5 w-5 text-primary" />
+                Billing Configuration
+              </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="currency">Default Currency</Label>
+                  <Select defaultValue="USD">
+                    <SelectTrigger id="currency">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="USD">USD - US Dollar</SelectItem>
+                      <SelectItem value="EUR">EUR - Euro</SelectItem>
+                      <SelectItem value="GBP">GBP - British Pound</SelectItem>
+                      <SelectItem value="MYR">MYR - Malaysian Ringgit</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="fiscal-year">Fiscal Year Start</Label>
+                  <Select defaultValue="january">
+                    <SelectTrigger id="fiscal-year">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="january">January</SelectItem>
+                      <SelectItem value="april">April</SelectItem>
+                      <SelectItem value="july">July</SelectItem>
+                      <SelectItem value="october">October</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="invoice-prefix">Invoice Numbering Prefix</Label>
+                  <Input id="invoice-prefix" defaultValue="INV" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="payment-terms">Default Payment Terms</Label>
+                  <Select defaultValue="net-30">
+                    <SelectTrigger id="payment-terms">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="due-on-receipt">Due on Receipt</SelectItem>
+                      <SelectItem value="net-15">Net 15</SelectItem>
+                      <SelectItem value="net-30">Net 30</SelectItem>
+                      <SelectItem value="net-45">Net 45</SelectItem>
+                      <SelectItem value="net-60">Net 60</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {activeTab === "tax" && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Percent className="h-5 w-5 text-primary" />
+                Tax Configuration
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="p-4 rounded-lg bg-surface-muted">
+                <p className="text-sm text-gray-400">
+                  Tax configuration is managed through the <a href="/tax" className="text-primary hover:underline">Tax Settings</a> page.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {activeTab === "payment" && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CreditCard className="h-5 w-5 text-primary" />
+                Payment Methods
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
               <div className="space-y-3">
-                {[
-                  { name: "Sarah Chen", email: "sarah.chen@revenueops.com", role: "Finance Admin", status: "Active" },
-                  { name: "Marcus Johnson", email: "marcus.j@revenueops.com", role: "Revenue Analyst", status: "Active" },
-                  { name: "Emily Park", email: "emily.park@revenueops.com", role: "Viewer", status: "Active" },
-                ].map((member) => (
-                  <div key={member.email} className="flex items-center justify-between p-3 rounded-md bg-surface-muted border border-border">
+                {["Credit Card", "Bank Transfer", "Wire Transfer", "PayPal"].map((method) => (
+                  <div key={method} className="flex items-center justify-between p-3 rounded-lg bg-surface-muted">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-mono font-bold text-primary">
-                        {member.name.slice(0, 2).toUpperCase()}
+                      <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                        <CreditCard className="h-4 w-4 text-primary" />
                       </div>
-                      <div>
-                        <p className="text-sm font-medium text-foreground">{member.name}</p>
-                        <p className="text-xs text-gray-500">{member.email}</p>
-                      </div>
+                      <span className="font-medium text-foreground">{method}</span>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs text-gray-400">{member.role}</span>
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary">{member.status}</span>
-                    </div>
+                    <Badge variant="outline" className="text-primary">
+                      Enabled
+                    </Badge>
                   </div>
                 ))}
               </div>
-              <div className="mt-4 flex gap-2">
-                <Button variant="outline" size="sm">+ Invite Member</Button>
-              </div>
             </CardContent>
           </Card>
-        </TabsContent>
+        )}
 
-        {/* API & Webhooks */}
-        <TabsContent value="api">
+        {activeTab === "team" && (
           <Card>
             <CardHeader>
-              <CardTitle>API Keys & Webhooks</CardTitle>
-              <p className="text-sm text-gray-400">Manage integrations and automated event notifications</p>
+              <CardTitle className="flex items-center gap-2">
+                <Users className="h-5 w-5 text-primary" />
+                Team Management
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div>
-                <Label>Live API Key</Label>
-                <div className="flex gap-2 mt-1.5">
-                  <Input
-                    defaultValue="sk_live_••••••••••••••••7x9k"
-                    readOnly
-                    className="font-mono"
-                  />
-                  <Button variant="outline" size="sm">Copy</Button>
-                </div>
-              </div>
-              <div>
-                <Label>Test API Key</Label>
-                <div className="flex gap-2 mt-1.5">
-                  <Input
-                    defaultValue="sk_test_••••••••••••••••2m4p"
-                    readOnly
-                    className="font-mono"
-                  />
-                  <Button variant="outline" size="sm">Copy</Button>
-                </div>
-              </div>
-              <div>
-                <Label>Webhook Endpoints</Label>
-                <div className="mt-2 space-y-2">
-                  {[
-                    { url: "https://hooks.acmesaas.com/incoming/revenueops", events: "invoice.paid, invoice.failed" },
-                    { url: "https://crm.acmesaas.com/api/webhooks", events: "subscription.created, subscription.canceled" },
-                  ].map((wh) => (
-                    <div key={wh.url} className="flex items-center gap-3 p-3 rounded-md bg-surface-muted border border-border">
-                      <code className="text-xs font-mono text-blue-400 flex-1 truncate">{wh.url}</code>
-                      <span className="text-xs text-gray-500">{wh.events}</span>
-                    </div>
-                  ))}
-                </div>
-                <Button variant="outline" size="sm" className="mt-3">+ Add Webhook</Button>
+            <CardContent>
+              <p className="text-sm text-gray-400">
+                Manage your team members and permissions through the <a href="/team" className="text-primary hover:underline">Team page</a>.
+              </p>
+            </CardContent>
+          </Card>
+        )}
+
+        {activeTab === "integrations" && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Plug className="h-5 w-5 text-primary" />
+                Integrations
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-400">
+                Configure your integrations through the <a href="/integrations" className="text-primary hover:underline">Integrations page</a>.
+              </p>
+            </CardContent>
+          </Card>
+        )}
+
+        {activeTab === "notifications" && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Bell className="h-5 w-5 text-primary" />
+                Notification Preferences
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-3">
+                {["Invoice created", "Payment received", "Payment failed", "Subscription canceled", "Dunning email sent"].map((event) => (
+                  <div key={event} className="flex items-center justify-between py-2 border-b border-border last:border-0">
+                    <span className="text-sm text-foreground">{event}</span>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" className="rounded border-border" defaultChecked />
+                      <span className="text-xs text-gray-400">Email</span>
+                    </label>
+                  </div>
+                ))}
               </div>
             </CardContent>
           </Card>
-        </TabsContent>
-      </Tabs>
+        )}
+      </div>
+
+      {/* Save Button */}
+      <div className="flex justify-end gap-3">
+        <Button variant="outline">Cancel</Button>
+        <Button variant="primary" onClick={handleSave} disabled={isSaving} className="gap-2">
+          <Save className="h-4 w-4" />
+          {isSaving ? "Saving..." : "Save Changes"}
+        </Button>
+      </div>
     </div>
   );
 }

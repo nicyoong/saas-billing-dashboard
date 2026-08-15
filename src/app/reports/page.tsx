@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { MOCK_MRR_SNAPSHOTS } from "@/mock/data";
 import { formatCurrency, formatCompactNumber } from "@/lib/types";
-import { Download, RefreshCw } from "lucide-react";
+import { Download, RefreshCw, TrendingDown, FileText } from "lucide-react";
 
 export default function ReportsPage() {
   const latest = MOCK_MRR_SNAPSHOTS[MOCK_MRR_SNAPSHOTS.length - 1];
@@ -83,6 +84,36 @@ export default function ReportsPage() {
             </p>
           </CardContent>
         </Card>
+      </div>
+
+      {/* Quick Links */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <Link href="/reports/churn">
+          <Card className="hover:border-border-muted transition-colors cursor-pointer">
+            <CardContent className="p-6 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-lg bg-red-500/10 flex items-center justify-center">
+                <TrendingDown className="h-6 w-6 text-red-400" />
+              </div>
+              <div>
+                <p className="font-medium text-foreground">Churn Analysis</p>
+                <p className="text-sm text-gray-400">Analyze churn patterns and retention</p>
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
+        <Link href="/reports/revenue">
+          <Card className="hover:border-border-muted transition-colors cursor-pointer">
+            <CardContent className="p-6 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                <FileText className="h-6 w-6 text-blue-400" />
+              </div>
+              <div>
+                <p className="font-medium text-foreground">Revenue Recognition</p>
+                <p className="text-sm text-gray-400">Monthly revenue and deferred tracking</p>
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
       </div>
 
       {/* MRR Breakdown */}

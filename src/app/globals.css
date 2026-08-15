@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --color-background: #0F172A;
+  --color-foreground: #F8FAFC;
+
+  --color-surface: #1E293B;
+  --color-surface-muted: #334155;
+  --color-surface-elevated: #273449;
+  --color-border: #334155;
+  --color-border-muted: #475569;
+
+  --color-primary: #10B981;
+  --color-primary-muted: #059669;
+  --color-primary-subtle: #D1FAE5;
+  --color-primary-dark: #047857;
+
+  --color-blue: #38BDF8;
+  --color-blue-muted: #0284C7;
+  --color-blue-subtle: #E0F2FE;
+
+  --color-amber: #F59E0B;
+  --color-amber-muted: #D97706;
+  --color-amber-subtle: #FEF3C7;
+
+  --color-red: #EF4444;
+  --color-red-muted: #DC2626;
+  --color-red-subtle: #FEE2E2;
+
+  --color-purple: #A78BFA;
+  --color-purple-subtle: #EDE9FE;
+
+  --color-gray-50: #F8FAFC;
+  --color-gray-100: #F1F5F9;
+  --color-gray-200: #E2E8F0;
+  --color-gray-300: #CBD5E1;
+  --color-gray-400: #94A3B8;
+  --color-gray-500: #64748B;
+  --color-gray-600: #475569;
+  --color-gray-700: #334155;
+  --color-gray-800: #1E293B;
+  --color-gray-900: #0F172A;
+
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    height: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "rlig" 1, "calt" 1;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    min-height: 100%;
+    margin: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-surface);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-gray-600);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-gray-500);
+  }
+}
+
+@layer components {
+  .prose-dark {
+    color: var(--color-gray-300);
+  }
+  .prose-dark h1,
+  .prose-dark h2,
+  .prose-dark h3,
+  .prose-dark h4 {
+    color: var(--color-foreground);
+  }
+  .prose-dark a {
+    color: var(--color-blue);
+  }
+  .prose-dark strong {
+    color: var(--color-foreground);
+  }
+  .prose-dark code {
+    color: var(--color-primary);
+    background: rgba(16, 185, 129, 0.1);
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+  }
+}

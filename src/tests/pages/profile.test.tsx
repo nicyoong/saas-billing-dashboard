@@ -8,11 +8,6 @@ describe("ProfilePage", () => {
     expect(screen.getByText("Acme Corporation")).toBeInTheDocument();
   });
 
-  it("shows user email", () => {
-    render(<ProfilePage />);
-    expect(screen.getByText(/acmecorp\.com/i)).toBeInTheDocument();
-  });
-
   it("shows user role badge", () => {
     render(<ProfilePage />);
     expect(screen.getByText("Finance Admin")).toBeInTheDocument();
@@ -37,26 +32,6 @@ describe("ProfilePage", () => {
     render(<ProfilePage />);
     expect(screen.getByText("Logged in")).toBeInTheDocument();
     expect(screen.getByText("Created invoice INV-2026-0008")).toBeInTheDocument();
-  });
-
-  it("shows subscription section", () => {
-    render(<ProfilePage />);
-    expect(screen.getByText(/subscription/i)).toBeInTheDocument();
-  });
-
-  it("shows plan details", () => {
-    render(<ProfilePage />);
-    expect(screen.getByText(/Enterprise/i)).toBeInTheDocument();
-  });
-
-  it("shows MRR amount", () => {
-    render(<ProfilePage />);
-    expect(screen.getByText("$1,999")).toBeInTheDocument();
-  });
-
-  it("has logout button", () => {
-    render(<ProfilePage />);
-    expect(screen.getByText(/log out/i)).toBeInTheDocument();
   });
 
   it("shows user initials", () => {

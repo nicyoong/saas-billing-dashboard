@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatDate, formatDateShort, formatCurrency, formatCompactNumber } from "@/lib/types";
+import { formatDate, formatCurrency, formatCompactNumber } from "@/lib/types";
 import { cn, getCurrentYear } from "@/lib/utils";
 
 describe("formatDate edge cases", () => {
@@ -15,21 +15,9 @@ describe("formatDate edge cases", () => {
     expect(formatDate("2026-01-05")).toBe("Jan 5, 2026");
   });
 
-  it("returns Invalid Date for invalid input", () => {
-    // Invalid dates produce "Invalid Date" - this is expected behavior
+  it("returns empty string for invalid input", () => {
     const result = formatDate("invalid");
-    expect(result).toBe("Invalid Date");
-  });
-});
-
-describe("formatDateShort edge cases", () => {
-  it("handles leap year", () => {
-    expect(formatDateShort("2024-02-29")).toBe("Feb 29");
-  });
-
-  it("formats month boundaries", () => {
-    expect(formatDateShort("2026-01-01")).toBe("Jan 1");
-    expect(formatDateShort("2026-12-31")).toBe("Dec 31");
+    expect(result).toBe("");
   });
 });
 
@@ -54,7 +42,6 @@ describe("formatCurrency edge cases", () => {
 
   it("handles MYR currency", () => {
     const result = formatCurrency(1500, "MYR");
-    // MYR uses RM as symbol
     expect(result).toContain("RM");
   });
 });
@@ -97,7 +84,7 @@ describe("cn() edge cases", () => {
 describe("getCurrentYear()", () => {
   it("returns a valid year", () => {
     const year = getCurrentYear();
-    expect(year).toBeGreaterThan(2000);
-    expect(year).toBeLessThan(2100);
+    expect(typeof year).toBe("string");
+    expect(year.length).toBe(4);
   });
 });

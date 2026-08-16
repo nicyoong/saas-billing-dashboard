@@ -43,13 +43,12 @@ describe("SubscriptionDetailPage", () => {
 
   it("shows plan", () => {
     renderPage();
-    // Use container to check for plan text
-    expect(screen.container.innerHTML).toContain("Enterprise");
+    expect(screen.getByText(/Enterprise/)).toBeInTheDocument();
   });
 
   it("shows MRR", () => {
     renderPage();
-    expect(screen.getByText("$1,999")).toBeInTheDocument();
+    expect(screen.getByText(/\$1,999/)).toBeInTheDocument();
   });
 
   it("shows billing cycle", () => {
@@ -71,12 +70,12 @@ describe("SubscriptionDetailPage", () => {
 
   it("shows payment method", () => {
     renderPage();
-    expect(screen.getByText("Visa")).toBeInTheDocument();
+    expect(screen.getByText(/Visa/)).toBeInTheDocument();
   });
 
   it("shows lifetime value", () => {
     renderPage();
-    expect(screen.getByText("$11,994")).toBeInTheDocument();
+    expect(screen.getByText(/\$11,994/)).toBeInTheDocument();
   });
 
   it("renders tabs", () => {

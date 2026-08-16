@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
-import { MOCK_MRR_SNAPSHOTS } from "@/mock/data";
+import { MOCK_MRR_SNAPSHOTS, MOCK_CUSTOMERS } from "@/mock/data";
 
 describe("MRR trend data integrity", () => {
   it("every snapshot has all required fields", () => {
@@ -43,34 +42,33 @@ describe("MRR trend data integrity", () => {
   });
 });
 
-describe("Cohort data integrity", () => {
-  it("all cohorts have positive retention counts", () => {
-    for (const cohort of MOCK_COHORTS) {
-      expect(cohort.retained).toBeGreaterThan(0);
-      expect(cohort.total).toBeGreaterThan(0);
+describe("Customer data integrity", () => {
+  it("all customers have required fields", () => {
+    for (const customer of MOCK_CUSTOMERS) {
+      expect(customer.id).toBeTruthy();
+      expect(customer.name).toBeTruthy();
+      expect(customer.email).toBeTruthy();
+      expect(typeof customer.mrr).toBe("number");
+      expect(typeof customer.lifetime_value).toBe("number");
     }
   });
 
-  it("retained <= total for all cohorts", () => {
-    for (const cohort of MOCK_COHORTS) {
-      expect(cohort.retained).toBeLessThanOrEqual(cohort.total);
+  it("all customers have valid status", () => {
+    const validStatuses = ["active", "trial", "past-due", "churned", "paused"];
+    for (const customer of MOCK_CUSTOMERS) {
+      expect(validStatuses).toContain(customer.status);
     }
   });
 
-  it("all data points are between 0 and 1", () => {
-    for (const cohort of MOCK_COHORTS) {
-      for (const rate of cohort.data) {
-        expect(rate).toBeGreaterThanOrEqual(0);
-        expect(rate).toBeLessThanOrEqual(1);
-      }
+  it("MRR values are positive", () => {
+    for (const customer of MOCK_CUSTOMERS) {
+      expect(customer.mrr).toBeGreaterThan(0);
     }
   });
 
-  it("retention is monotonically non-increasing within each cohort", () => {
-    for (const cohort of MOCK_COHORTS) {
-      for (let i = 1; i < cohort.data.length; i++) {
-        expect(cohort.data[i]).toBeLessThanOrEqual(cohort.data[i - 1]);
-      }
+  it("LTV is at least MRR", () => {
+    for (const customer of MOCK_CUSTOMERS) {
+      expect(customer.lifetime_value).toBeGreaterThanOrEqual(customer.mrr);
     }
   });
 });

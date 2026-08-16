@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { vi } from "vitest";
+import { vi, beforeAll, expect } from "vitest";
 
 // Mock next/navigation for all test files
 vi.mock("next/navigation", () => ({

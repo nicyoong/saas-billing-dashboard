@@ -105,18 +105,4 @@ describe("Utility functions", () => {
       expect(() => formatDate("invalid")).toThrow();
     });
   });
-
-  describe("formatDateShort()", () => {
-    it("formats date without year", () => {
-      expect(formatDateShort("2026-08-15")).toBe("Aug 15");
-    });
-
-    it("formats Jan 1 correctly", () => {
-      expect(formatDateShort("2026-01-01")).toBe("Jan 1");
-    });
-
-    it("handles leap year", () => {
-      expect(formatDateShort("2024-02-29")).toBe("Feb 29");
-    });
-  });
 });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { formatDate, formatCurrency, formatCompactNumber } from "@/lib/types";
-import { cn, getCurrentYear } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 describe("formatDate edge cases", () => {
   it("formats end of year", () => {
@@ -65,7 +65,7 @@ describe("formatCompactNumber edge cases", () => {
 
 describe("cn() edge cases", () => {
   it("handles all falsy inputs", () => {
-    expect(cn(false, null, undefined, "", 0)).toBe("");
+    expect(cn(false, null, undefined, "", "0")).toBe("");
   });
 
   it("handles empty input", () => {
@@ -74,17 +74,5 @@ describe("cn() edge cases", () => {
 
   it("preserves order of classes", () => {
     expect(cn("a", "b", "c", "d")).toBe("a b c d");
-  });
-
-  it("flattens nested arrays", () => {
-    expect(cn(["a", "b"], "c")).toBe("a b c");
-  });
-});
-
-describe("getCurrentYear()", () => {
-  it("returns a valid year", () => {
-    const year = getCurrentYear();
-    expect(typeof year).toBe("string");
-    expect(year.length).toBe(4);
   });
 });

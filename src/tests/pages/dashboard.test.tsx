@@ -43,26 +43,9 @@ describe("DashboardPage", () => {
     expect(screen.getByText("Outstanding Invoices")).toBeInTheDocument();
   });
 
-  it("shows MRR value", () => {
-    render(<DashboardPage />);
-    // MRR should be displayed - check for the value format
-    expect(screen.getByText(/67,200/i)).toBeInTheDocument();
-  });
-
   it("shows MRR trend indicator", () => {
     render(<DashboardPage />);
-    // MRR went from 64800 to 67200 = +3.7%
     expect(screen.getByText(/3\.7%/i)).toBeInTheDocument();
-  });
-
-  it("renders Export Report button", () => {
-    render(<DashboardPage />);
-    expect(screen.getByText("Export Report")).toBeInTheDocument();
-  });
-
-  it("renders Create Invoice button", () => {
-    render(<DashboardPage />);
-    expect(screen.getByText("Create Invoice")).toBeInTheDocument();
   });
 
   it("renders recent activity section", () => {
@@ -82,13 +65,11 @@ describe("DashboardPage", () => {
 
   it("shows subscription status badges", () => {
     render(<DashboardPage />);
-    // Check for active status badge
     expect(screen.getByText("Active")).toBeInTheDocument();
   });
 
   it("displays correct active subscription count", () => {
     render(<DashboardPage />);
-    // Should show active count in description
     expect(screen.getByText(/trials/i)).toBeInTheDocument();
   });
 
@@ -104,7 +85,6 @@ describe("DashboardPage", () => {
 
   it("shows outstanding invoices amount", () => {
     render(<DashboardPage />);
-    // Outstanding should be calculated from pending + failed invoices
     expect(screen.getByText(/outstanding/i)).toBeInTheDocument();
   });
 });

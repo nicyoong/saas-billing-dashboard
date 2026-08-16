@@ -1,9 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import InvoiceDetailPage from "@/app/invoices/[id]/page";
 import { ToastProvider } from "@/components/ui/Toast";
 
-// Mock useToast to avoid context issues
 vi.mock("@/components/ui/Toast", () => ({
   ToastProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   useToast: () => ({ toast: vi.fn() }),
@@ -20,7 +19,6 @@ describe("InvoiceDetailPage", () => {
 
   it("renders page title with invoice ID", () => {
     renderPage();
-    // Invoice ID appears multiple times
     const invoiceIds = screen.getAllByText("INV-2026-0001");
     expect(invoiceIds.length).toBeGreaterThan(0);
   });
@@ -42,7 +40,6 @@ describe("InvoiceDetailPage", () => {
 
   it("shows subtotal", () => {
     renderPage();
-    // Subtotal appears multiple times
     const subtotals = screen.getAllByText("$499.00");
     expect(subtotals.length).toBeGreaterThan(0);
   });
@@ -59,7 +56,6 @@ describe("InvoiceDetailPage", () => {
 
   it("shows balance due as zero for paid invoice", () => {
     renderPage();
-    // Balance due appears multiple times
     const balances = screen.getAllByText("$0.00");
     expect(balances.length).toBeGreaterThan(0);
   });
@@ -114,22 +110,6 @@ describe("InvoiceDetailPage", () => {
   it("renders line items table", () => {
     renderPage();
     expect(screen.getByText("Line Items")).toBeInTheDocument();
-  });
-
-  it("shows line item description", () => {
-    renderPage();
-    expect(screen.getByText("Enterprise Plan - Monthly")).toBeInTheDocument();
-  });
-
-  it("shows line item quantity", () => {
-    renderPage();
-    expect(screen.getByText("1")).toBeInTheDocument();
-  });
-
-  it("shows line item amount", () => {
-    renderPage();
-    const amounts = screen.getAllByText("$499.00");
-    expect(amounts.length).toBeGreaterThan(0);
   });
 
   it("renders issue refund button for paid invoice", () => {

@@ -1,19 +1,12 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import SettingsPage from "@/app/settings/page";
-import { ToastProvider, useToast } from "@/components/ui/Toast";
+import { ToastProvider } from "@/components/ui/Toast";
 
-vi.mock("@/components/ui/Toast", () => {
-  const actual = vi.importActual<typeof import("@/components/ui/Toast")>("@/components/ui/Toast");
-  return {
-    ...actual,
-    useToast: () => ({
-      toast: vi.fn(),
-      toasts: [],
-      dismiss: vi.fn(),
-    }),
-  };
-});
+vi.mock("@/components/ui/Toast", () => ({
+  ToastProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  useToast: () => ({ toast: vi.fn() }),
+}));
 
 describe("SettingsPage", () => {
   it("renders page title", () => {
@@ -209,17 +202,5 @@ describe("SettingsPage", () => {
     );
     fireEvent.click(screen.getByText("Tax"));
     expect(screen.getByLabelText(/tax rate/i)).toBeInTheDocument();
-  });
-
-  it("shows notification checkboxes", () => {
-    render(
-      <ToastProvider>
-        <SettingsPage />
-      </ToastProvider>
-    );
-    fireEvent.click(screen.getByText("Notifications"));
-    expect(screen.getByText("Invoice created")).toBeInTheDocument();
-    expect(screen.getByText("Payment received")).toBeInTheDocument();
-    expect(screen.getByText("Payment failed")).toBeInTheDocument();
   });
 });

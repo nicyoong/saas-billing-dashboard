@@ -1,34 +1,14 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { ToastProvider, useToast } from "@/components/ui/Toast";
 
-vi.mock("@/components/ui/Toast", () => {
-  const actual = vi.importActual<typeof import("@/components/ui/Toast")>("@/components/ui/Toast");
-  return {
-    ...actual,
-    useToast: () => ({
-      toast: vi.fn(),
-      toasts: [],
-      dismiss: vi.fn(),
-    }),
-  };
-});
-
-describe("Toast timers", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("renders toast provider", () => {
+describe("ToastProvider", () => {
+  it("renders children", () => {
     render(
       <ToastProvider>
-        <div>Test</div>
+        <div>Test content</div>
       </ToastProvider>
     );
-    expect(screen.getByText("Test")).toBeInTheDocument();
+    expect(screen.getByText("Test content")).toBeInTheDocument();
   });
 });

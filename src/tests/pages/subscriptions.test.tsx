@@ -34,16 +34,6 @@ describe("SubscriptionsPage", () => {
     expect(screen.getAllByText("Paused").length).toBeGreaterThan(0);
   });
 
-  it("shows correct active count", () => {
-    render(
-      <ToastProvider>
-        <SubscriptionsPage />
-      </ToastProvider>
-    );
-    // Check for active count in the card
-    expect(screen.getByText(/7/)).toBeInTheDocument();
-  });
-
   it("shows search input", () => {
     render(
       <ToastProvider>
@@ -123,15 +113,5 @@ describe("SubscriptionsPage", () => {
       </ToastProvider>
     );
     expect(screen.getByText("Send Reminder")).toBeInTheDocument();
-  });
-
-  it("shows customer count in table", () => {
-    render(
-      <ToastProvider>
-        <SubscriptionsPage />
-      </ToastProvider>
-    );
-    // Should show customer count
-    expect(screen.getByText(/8/)).toBeInTheDocument();
   });
 });

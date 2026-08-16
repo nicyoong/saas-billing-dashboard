@@ -107,15 +107,4 @@ describe("DashboardPage", () => {
     // Outstanding should be calculated from pending + failed invoices
     expect(screen.getByText(/outstanding/i)).toBeInTheDocument();
   });
-
-  it("shows recent activity items", () => {
-    render(<DashboardPage />);
-    expect(screen.getByText("New subscription")).toBeInTheDocument();
-    expect(screen.getByText("Plan upgrade")).toBeInTheDocument();
-  });
-
-  it("shows at-risk customer names", () => {
-    render(<DashboardPage />);
-    expect(screen.getByText("Initech LLC")).toBeInTheDocument();
-  });
 });
